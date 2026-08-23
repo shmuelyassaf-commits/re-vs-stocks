@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stocks vs. Leveraged Real Estate — 30-Year Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEFF1;
+    --panel:#FFFFFF;
+    --ink:#1B2430;
+    --muted:#6B7686;
+    --grid:#D7DBE0;
+    --gold:#9C7A1E;
+    --gold-soft:#F4ECD8;
+    --brick:#A6472F;
+    --brick-soft:#F5E4DE;
+    --positive:#2F6B4F;
+    --negative:#B23A48;
+    --shadow: 0 1px 2px rgba(27,36,48,.06), 0 8px 24px rgba(27,36,48,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/100% 32px,
+      var(--paper);
+    color:var(--ink);
+    font-family:'IBM Plex Sans', system-ui, sans-serif;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  .num{font-family:'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums;}
+  a{color:inherit;}
+
+  /* ---------- HEADER / LEDGER MASTHEAD ---------- */
+  header{
+    max-width:1180px; margin:0 auto; padding:40px 24px 24px;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--muted); border-bottom:1px solid var(--grid); padding-bottom:10px; margin-bottom:18px;
+    display:flex; justify-content:space-between;
+  }
+  h1{
+    font-size:clamp(28px,4vw,44px); margin:0 0 6px; font-weight:700; letter-spacing:-.01em;
+  }
+  .subhead{color:var(--muted); font-size:15px; max-width:640px; margin:0 0 28px;}
+
+  /* verdict strip */
+  .verdict{
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap:1px;
+    background:var(--grid); border:1px solid var(--grid); border-radius:2px; overflow:hidden;
+  }
+  .verdict > div{background:var(--panel); padding:18px 20px;}
+  .verdict .label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin-bottom:8px;}
+  .verdict .value{font-size:26px; font-weight:600;}
+  .verdict .headline{background:var(--ink); color:#fff;}
+  .verdict .headline .label{color:#9aa5b1;}
+  .verdict .headline .value{font-size:20px; line-height:1.35;}
+  .tag-stocks{color:var(--gold);}
+  .tag-re{color:var(--brick);}
+
+  /* ---------- SECTIONS ---------- */
+  section{max-width:1180px; margin:0 auto; padding:0 24px;}
+  .section-title{
+    display:flex; align-items:baseline; gap:10px; margin:52px 0 16px;
+  }
+  .section-title .idx{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); border:1px solid var(--grid); border-radius:2px; padding:2px 7px;}
+  .section-title h2{font-size:18px; margin:0; font-weight:600;}
+
+  /* ---------- MODE TOGGLE ---------- */
+  .mode-toggle{
+    display:flex; gap:0; border:1px solid var(--ink); border-radius:2px; overflow:hidden; width:fit-content; margin-bottom:18px;
+  }
+  .mode-toggle label{
+    padding:10px 18px; font-size:13px; cursor:pointer; background:var(--panel); border-left:1px solid var(--ink);
+  }
+  .mode-toggle label:first-child{border-left:none;}
+  .mode-toggle input{display:none;}
+  .mode-toggle input:checked + span{font-weight:700;}
+  .mode-toggle label:has(input:checked){background:var(--ink); color:#fff;}
+  .mode-note{color:var(--muted); font-size:13px; max-width:720px; margin:0 0 24px;}
+
+  /* ---------- PARAMETER LEDGER CARDS ---------- */
+  .ledger-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:860px){.ledger-grid{grid-template-columns:1fr;}}
+  .ledger-card{
+    background:var(--panel); border:1px solid var(--grid); border-radius:2px; box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .ledger-card .head{
+    padding:12px 18px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:600;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .ledger-card.stocks .head{background:var(--gold-soft); color:#6b5314;}
+  .ledger-card.re .head{background:var(--brick-soft); color:#7a3320;}
+  .ledger-card.general .head{background:#E4E7EA; color:#3a4552;}
+  .row{
+    display:grid; grid-template-columns: 1fr 120px; gap:12px; align-items:center;
+    padding:11px 18px; border-top:1px solid var(--grid);
+  }
+  .row .lbl{font-size:13px;}
+  .row .lbl .hint{display:block; font-size:11px; color:var(--muted); margin-top:2px;}
+  .row input[type=number]{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; text-align:left; padding:6px 8px;
+    border:1px solid var(--grid); border-radius:2px; width:100%; background:#FAFBFC;
+  }
+  .row input[type=number]:focus{outline:2px solid var(--ink); outline-offset:1px; background:#fff;}
+  .row.sub{background:#FAFAF9;}
+  .row.calc .lbl{color:var(--muted);}
+  .row.calc input{background:#F0F1F2; color:var(--muted);}
+
+  /* ---------- DASHBOARD CARDS ---------- */
+  .cards{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  @media (max-width:860px){.cards{grid-template-columns:repeat(2,1fr);}}
+  .card{background:var(--panel); border:1px solid var(--grid); border-radius:2px; padding:16px 18px; box-shadow:var(--shadow);}
+  .card .label{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:8px;}
+  .card .value{font-size:22px; font-weight:600;}
+  .card.win{border-color:var(--positive);}
+  .warning-banner{
+    display:none; background:#FFF7E6; border:1px solid #E8C468; color:#6b5314; font-size:13px;
+    padding:12px 16px; border-radius:2px; margin-top:14px;
+  }
+  .warning-banner.show{display:block;}
+
+  /* ---------- CHART ---------- */
+  .chart-wrap{background:var(--panel); border:1px solid var(--grid); border-radius:2px; box-shadow:var(--shadow); padding:20px; position:relative; height:420px;}
+
+  /* ---------- TABLE ---------- */
+  .table-scroll{
+    background:var(--panel); border:1px solid var(--grid); border-radius:2px; box-shadow:var(--shadow);
+    overflow:auto; max-height:560px;
+  }
+  table{border-collapse:collapse; width:100%; font-size:12.5px;}
+  thead th{
+    position:sticky; top:0; background:#F3F4F5; z-index:2; text-align:center; padding:9px 8px;
+    border-bottom:2px solid var(--ink); font-weight:600; white-space:nowrap; font-size:11px;
+  }
+  thead th.grp-stocks{color:#6b5314;}
+  thead th.grp-re{color:#7a3320;}
+  tbody td{padding:7px 8px; text-align:center; border-bottom:1px solid var(--grid); white-space:nowrap;}
+  tbody td.year{position:sticky; left:0; background:#FAFBFC; font-weight:600; z-index:1;}
+  tbody tr:nth-child(even) td{background:#FAFBFC;}
+  tbody tr:nth-child(even) td.year{background:#F3F4F5;}
+  td.winner-stocks{color:var(--gold); font-weight:600;}
+  td.winner-re{color:var(--brick); font-weight:600;}
+  td.neg{color:var(--negative);}
+
+  footer{max-width:1180px; margin:60px auto 0; padding:20px 24px; border-top:1px solid var(--grid); color:var(--muted); font-size:12px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow"><span>STOCKS VS. REAL ESTATE — COMPARISON LEDGER</span><span id="todayTag" class="num"></span></div>
+  <h1>Which path builds more wealth?</h1>
+  <p class="subhead">A live model comparing a lump-sum + monthly stock investment against buying a leveraged property — same upfront cash, same monthly outflow, tracked year by year for the full term.</p>
+
+  <div class="verdict">
+    <div class="headline">
+      <div class="label">Verdict at year <span id="verdictYear" class="num">30</span></div>
+      <div class="value" id="verdictText">—</div>
+    </div>
+    <div>
+      <div class="label"><span class="tag-stocks">●</span> Stocks — net value</div>
+      <div class="value num" id="finalStocks">—</div>
+    </div>
+    <div>
+      <div class="label"><span class="tag-re">●</span> Real estate — net value</div>
+      <div class="value num" id="finalRE">—</div>
+    </div>
+    <div>
+      <div class="label">Crossover year</div>
+      <div class="value num" id="crossoverYear">—</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="section-title"><span class="idx">01</span><h2>Property purpose</h2></div>
+  <div class="mode-toggle">
+    <label><input type="radio" name="mode" value="investment" checked><span>Investment property (rented out)</span></label>
+    <label><input type="radio" name="mode" value="primary"><span>Primary residence (you live in it)</span></label>
+  </div>
+  <p class="mode-note" id="modeNote"></p>
+</section>
+
+<section>
+  <div class="section-title"><span class="idx">02</span><h2>Assumptions</h2></div>
+  <div class="ledger-grid">
+    <div class="ledger-card general" style="grid-column:1/-1">
+      <div class="head">General</div>
+      <div class="row"><div class="lbl">Years to compare</div><input type="number" id="years" value="30" min="1" max="40"></div>
+      <div class="row"><div class="lbl">Annual inflation<span class="hint">grows fixed maintenance costs</span></div><input type="number" id="inflation" value="2.5" step="0.1"></div>
+    </div>
+
+    <div class="ledger-card re">
+      <div class="head">Real estate — inputs</div>
+      <div class="row"><div class="lbl">Property price (₪)</div><input type="number" id="price" value="1500000" step="10000"></div>
+      <div class="row"><div class="lbl">Down payment (₪)<span class="hint">also funds the stock track's starting balance</span></div><input type="number" id="downPayment" value="375000" step="5000"></div>
+      <div class="row calc"><div class="lbl">Loan amount</div><input type="text" id="loanAmount" readonly></div>
+      <div class="row"><div class="lbl">Mortgage rate, annual</div><input type="number" id="mortgageRate" value="4.5" step="0.1"></div>
+      <div class="row"><div class="lbl">Mortgage term (years)</div><input type="number" id="mortgageTerm" value="30" min="1" max="40"></div>
+      <div class="row"><div class="lbl">Annual price appreciation</div><input type="number" id="appreciation" value="3" step="0.1"></div>
+      <div class="row"><div class="lbl">Running costs<span class="hint">tax/insurance/upkeep, % of value / yr</span></div><input type="number" id="opexPct" value="1" step="0.1"></div>
+      <div class="row"><div class="lbl">Fixed maintenance (₪/yr)</div><input type="number" id="fixedMaint" value="5000" step="500"></div>
+      <div class="row"><div class="lbl">Purchase tax, one-time</div><input type="number" id="purchaseTax" value="8" step="0.1"></div>
+      <div class="row"><div class="lbl">Purchase costs (₪, legal/broker)</div><input type="number" id="purchaseCosts" value="20000" step="1000"></div>
+      <div class="row"><div class="lbl" id="rentLabel">Monthly rental income, year 1 (₪)</div><input type="number" id="rentMonthly" value="5000" step="100"></div>
+      <div class="row"><div class="lbl">Annual rent growth<span class="hint">separate from general inflation</span></div><input type="number" id="rentGrowth" value="2" step="0.1"></div>
+      <div class="row" id="rentExemptRow"><div class="lbl">Rental income tax exemption (₪/mo)<span class="hint">amount before tax kicks in</span></div><input type="number" id="rentExempt" value="5654" step="10"></div>
+      <div class="row" id="rentTaxRow"><div class="lbl">Tax rate above exemption</div><input type="number" id="rentTaxRate" value="31" step="0.5"></div>
+      <div class="row"><div class="lbl">Broker fee on sale</div><input type="number" id="brokerFee" value="2" step="0.1"></div>
+      <div class="row"><div class="lbl">Betterment tax on sale (Mas Shevach)<span class="hint">use 0% for an exempt single home</span></div><input type="number" id="capGainsRE" value="25" step="0.5"></div>
+      <div class="row calc"><div class="lbl">Monthly mortgage payment (PMT)</div><input type="text" id="mortgagePayment" readonly></div>
+    </div>
+
+    <div class="ledger-card stocks">
+      <div class="head">Stocks — inputs</div>
+      <div class="row calc"><div class="lbl">Initial investment</div><input type="text" id="initialStock" readonly></div>
+      <div class="row calc" id="monthlyContribRow"><div class="lbl" id="monthlyContribLabel">Monthly contribution</div><input type="text" id="monthlyContrib" readonly></div>
+      <div class="row"><div class="lbl">Average annual return, gross</div><input type="number" id="stockReturn" value="8" step="0.1"></div>
+      <div class="row"><div class="lbl">Annual management fee</div><input type="number" id="mgmtFee" value="0.5" step="0.1"></div>
+      <div class="row"><div class="lbl">Capital gains tax on sale</div><input type="number" id="capGainsStock" value="25" step="0.5"></div>
+
+      <div class="head" style="margin-top:0; background:#F3F4F5; color:#3a4552;">Why these are locked</div>
+      <div class="row" style="grid-template-columns:1fr;">
+        <div class="lbl" style="font-size:12.5px; color:var(--muted);" id="lockedExplainer"></div>
+      </div>
+    </div>
+  </div>
+  <div class="warning-banner" id="warningBanner"></div>
+</section>
+
+<section>
+  <div class="section-title"><span class="idx">03</span><h2>Summary</h2></div>
+  <div class="cards">
+    <div class="card"><div class="label">Total cash deployed — stocks</div><div class="value num" id="cashStocks">—</div></div>
+    <div class="card"><div class="label">Total cash deployed — real estate</div><div class="value num" id="cashRE">—</div></div>
+    <div class="card"><div class="label">Avg. net annual return — stocks</div><div class="value num" id="retStocks">—</div></div>
+    <div class="card"><div class="label">Avg. total annual return — real estate</div><div class="value num" id="retRE">—</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="section-title"><span class="idx">04</span><h2>Net value over time</h2></div>
+  <div class="chart-wrap"><svg id="chart" style="width:100%; height:100%;"></svg></div>
+</section>
+
+<section>
+  <div class="section-title"><span class="idx">05</span><h2>Year-by-year ledger</h2></div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th rowspan="2" style="position:sticky;left:0;z-index:3;">Year</th>
+          <th colspan="5" class="grp-stocks">Stocks</th>
+          <th colspan="8" class="grp-re">Real estate</th>
+          <th colspan="2">Comparison</th>
+        </tr>
+        <tr>
+          <th class="grp-stocks">Opening</th>
+          <th class="grp-stocks">Contribution</th>
+          <th class="grp-stocks">Gain/loss</th>
+          <th class="grp-stocks">Closing</th>
+          <th class="grp-stocks">Net if sold</th>
+          <th class="grp-re">Loan balance</th>
+          <th class="grp-re">Property value</th>
+          <th class="grp-re">Rent income, net</th>
+          <th class="grp-re">Running costs</th>
+          <th class="grp-re">Total return %</th>
+          <th class="grp-re">Cash flow / yr</th>
+          <th class="grp-re">Equity</th>
+          <th class="grp-re">Net if sold</th>
+          <th>Difference</th>
+          <th>Ahead</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  Built as a personal planning tool — not financial advice. Verify current tax rates (capital gains, betterment tax, rental-income exemption threshold) before relying on this for a real decision.
+  Source on GitHub — edit assumptions directly in <code>index.html</code>.
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmtCur = n => (n<0?'-':'') + '₪' + Math.round(Math.abs(n)).toLocaleString('en-US');
+const fmtPct = n => (n*100).toFixed(2) + '%';
+
+$('todayTag').textContent = new Date().toISOString().slice(0,10);
+
+function getMode(){ return document.querySelector('input[name=mode]:checked').value; }
+
+function pmt(rateMonthly, nMonths, principal){
+  if(rateMonthly === 0) return principal / nMonths;
+  return principal * rateMonthly / (1 - Math.pow(1+rateMonthly, -nMonths));
+}
+
+function loanBalance(P, rateMonthly, nMonths, monthlyPmt, elapsedMonths){
+  if(elapsedMonths >= nMonths) return 0;
+  if(rateMonthly === 0) return P - monthlyPmt*elapsedMonths;
+  return P*Math.pow(1+rateMonthly, elapsedMonths) - monthlyPmt*((Math.pow(1+rateMonthly, elapsedMonths)-1)/rateMonthly);
+}
+
+function readInputs(){
+  return {
+    mode: getMode(),
+    years: +$('years').value,
+    inflation: +$('inflation').value/100,
+    price: +$('price').value,
+    downPayment: +$('downPayment').value,
+    mortgageRate: +$('mortgageRate').value/100,
+    mortgageTerm: +$('mortgageTerm').value,
+    appreciation: +$('appreciation').value/100,
+    opexPct: +$('opexPct').value/100,
+    fixedMaint: +$('fixedMaint').value,
+    purchaseTax: +$('purchaseTax').value/100,
+    purchaseCosts: +$('purchaseCosts').value,
+    rentMonthly: +$('rentMonthly').value,
+    rentGrowth: +$('rentGrowth').value/100,
+    rentExempt: +$('rentExempt').value,
+    rentTaxRate: +$('rentTaxRate').value/100,
+    brokerFee: +$('brokerFee').value/100,
+    capGainsRE: +$('capGainsRE').value/100,
+    stockReturn: +$('stockReturn').value/100,
+    mgmtFee: +$('mgmtFee').value/100,
+    capGainsStock: +$('capGainsStock').value/100,
+  };
+}
+
+function compute(inp){
+  const loan = inp.price - inp.downPayment;
+  const rM = inp.mortgageRate/12;
+  const nM = inp.mortgageTerm*12;
+  const monthlyPmt = pmt(rM, nM, loan);
+  const annualPmt = monthlyPmt*12;
+  const initialStock = inp.downPayment + inp.price*inp.purchaseTax + inp.purchaseCosts;
+  const netStockReturn = inp.stockReturn - inp.mgmtFee;
+
+  let clampedYears = [];
+  const rows = [];
+  let stockOpen, stockCumContrib, reCumCash, prevPropVal;
+
+  for(let y=1; y<=inp.years; y++){
+    // ---- Real estate side ----
+    const propVal = inp.price*Math.pow(1+inp.appreciation, y);
+    const balEnd = loanBalance(loan, rM, nM, monthlyPmt, y*12);
+    const balStart = y===1 ? loan : rows[y-2].re.loanBalanceEnd;
+    const principalPaid = balStart - balEnd;
+    const mortgageThisYear = y<=inp.mortgageTerm ? annualPmt : 0;
+    const opex = propVal*inp.opexPct + inp.fixedMaint*Math.pow(1+inp.inflation, y-1);
+
+    let rentNet = 0, rentGross = 0;
+    if(inp.mode === 'investment'){
+      const rentMonthlyThisYear = inp.rentMonthly*Math.pow(1+inp.rentGrowth, y-1);
+      rentGross = rentMonthlyThisYear*12;
+      const taxableMonthly = Math.max(rentMonthlyThisYear - inp.rentExempt, 0);
+      const taxAnnual = taxableMonthly*inp.rentTaxRate*12;
+      rentNet = rentGross - taxAnnual;
+    }
+
+    const cashFlow = mortgageThisYear + opex - rentNet;
+    reCumCash = y===1 ? (inp.downPayment + inp.price*inp.purchaseTax + inp.purchaseCosts + cashFlow)
+                       : reCumCash + cashFlow;
+
+    const prevVal = y===1 ? inp.price : prevPropVal;
+    let yieldComponent;
+    let ownerHousingCost = null, renterHousingCost = null, marketRentAnnual = null;
+    if(inp.mode === 'investment'){
+      yieldComponent = rentNet;
+    } else {
+      marketRentAnnual = inp.rentMonthly*Math.pow(1+inp.rentGrowth, y-1)*12;
+      ownerHousingCost = mortgageThisYear + opex;
+      yieldComponent = Math.max(marketRentAnnual - ownerHousingCost, 0);
+    }
+    const totalReturnPct = (yieldComponent + (propVal - prevVal)) / prevVal;
+
+    const equity = propVal - balEnd;
+    const netSaleRE = equity - propVal*inp.brokerFee - Math.max(propVal-inp.price,0)*inp.capGainsRE;
+    prevPropVal = propVal;
+
+    // ---- Stocks side ----
+    let annualContribution;
+    if(inp.mode === 'investment'){
+      annualContribution = mortgageThisYear; // same cash outflow as the mortgage, while it's active
+    } else {
+      renterHousingCost = marketRentAnnual;
+      annualContribution = Math.max(renterHousingCost - ownerHousingCost, 0);
+      if(renterHousingCost - ownerHousingCost < 0) clampedYears.push(y);
+    }
+
+    const open = y===1 ? initialStock : rows[y-2].stocks.close;
+    const close = open*(1+netStockReturn) + annualContribution*Math.pow(1+netStockReturn, 0.5);
+    const gain = close - open - annualContribution;
+    stockCumContrib = y===1 ? initialStock + annualContribution : rows[y-2].stocks.cumContrib + annualContribution;
+    const netSaleStock = close - Math.max(close-stockCumContrib,0)*inp.capGainsStock;
+
+    rows.push({
+      year:y,
+      stocks:{open, contribution:annualContribution, gain, close, cumContrib:stockCumContrib, netSale:netSaleStock},
+      re:{loanBalanceEnd:balEnd, propVal, rentNet, opex, totalReturnPct, cashFlow, cumCash:reCumCash, equity, netSale:netSaleRE},
+    });
+  }
+
+  return {rows, initialStock, monthlyPmt, annualPmt, loan, clampedYears};
+}
+
+function render(){
+  const inp = readInputs();
+  $('loanAmount').value = fmtCur(inp.price-inp.downPayment);
+  const isInvestment = inp.mode === 'investment';
+
+  $('rentLabel').textContent = isInvestment ? 'Monthly rental income, year 1 (₪)' : 'Equivalent market rent nearby, year 1 (₪)';
+  $('rentExemptRow').style.display = isInvestment ? 'grid' : 'none';
+  $('rentTaxRow').style.display = isInvestment ? 'grid' : 'none';
+  $('monthlyContribLabel').textContent = isInvestment ? 'Monthly contribution (= mortgage payment)' : 'Monthly contribution (= rent saved vs. owning)';
+  $('modeNote').textContent = isInvestment
+    ? 'You buy the property and rent it out. The stock track invests the same cash: the down payment upfront, then an amount equal to the mortgage payment every month for as long as the mortgage runs.'
+    : 'You live in the property yourself — no rental income, but you avoid paying market rent elsewhere. The stock track represents renting instead: it invests the down payment upfront, then whatever the market rent would have cost you minus what owning actually costs you each year (mortgage + running costs). If owning costs more than renting that year, the contribution is 0 for that year.';
+  $('lockedExplainer').textContent = isInvestment
+    ? 'Initial investment and monthly contribution are tied to the real-estate inputs so both paths represent the exact same cash outflow — that makes the comparison fair.'
+    : 'These are derived from the rent-vs-own cash-flow difference each year, not set independently — this is the standard "rent and invest the difference" logic.';
+
+  const result = compute(inp);
+
+  $('mortgagePayment').value = fmtCur(result.monthlyPmt) + ' / mo';
+  $('initialStock').value = fmtCur(result.initialStock);
+
+  const lastRow = result.rows[result.rows.length-1];
+  const avgContrib = result.rows.reduce((s,r)=>s+r.stocks.contribution,0)/result.rows.length/12;
+  $('monthlyContrib').value = isInvestment ? (fmtCur(result.monthlyPmt)+' / mo (while mortgage active)') : ('avg ' + fmtCur(avgContrib) + ' / mo');
+
+  $('finalStocks').textContent = fmtCur(lastRow.stocks.netSale);
+  $('finalRE').textContent = fmtCur(lastRow.re.netSale);
+  $('verdictYear').textContent = inp.years;
+  const stocksWin = lastRow.stocks.netSale > lastRow.re.netSale;
+  $('verdictText').textContent = stocksWin
+    ? `Stocks ahead by ${fmtCur(Math.abs(lastRow.stocks.netSale-lastRow.re.netSale))}`
+    : `Real estate ahead by ${fmtCur(Math.abs(lastRow.stocks.netSale-lastRow.re.netSale))}`;
+
+  let crossYear = null;
+  for(let i=1;i<result.rows.length;i++){
+    const a = result.rows[i-1], b = result.rows[i];
+    if((a.stocks.netSale-a.re.netSale)*(b.stocks.netSale-b.re.netSale) < 0){ crossYear = b.year; break; }
+  }
+  $('crossoverYear').textContent = crossYear ? ('Year ' + crossYear) : 'None in range';
+
+  $('cashStocks').textContent = fmtCur(lastRow.stocks.cumContrib);
+  $('cashRE').textContent = fmtCur(lastRow.re.cumCash);
+  $('retStocks').textContent = fmtPct(inp.stockReturn - inp.mgmtFee);
+  const avgTotalReturnRE = result.rows.reduce((s,r)=>s+r.re.totalReturnPct,0)/result.rows.length;
+  $('retRE').textContent = fmtPct(avgTotalReturnRE);
+
+  const warn = $('warningBanner');
+  if(!isInvestment && result.clampedYears.length){
+    warn.className = 'warning-banner show';
+    warn.textContent = `Note: in ${result.clampedYears.length} year(s) (e.g. year ${result.clampedYears[0]}), owning costs more per month than the assumed market rent — the stock contribution was floored at ₪0 rather than going negative. Real out-of-pocket housing cost in those years is higher for the owner than for the renter.`;
+  } else { warn.className = 'warning-banner'; }
+
+  // table
+  const tbody = $('tbody');
+  tbody.innerHTML = '';
+  result.rows.forEach(r=>{
+    const ahead = r.stocks.netSale > r.re.netSale ? 'Stocks' : 'Real estate';
+    const aheadClass = r.stocks.netSale > r.re.netSale ? 'winner-stocks' : 'winner-re';
+    const diff = r.stocks.netSale - r.re.netSale;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="year num">${r.year}</td>
+      <td class="num">${fmtCur(r.stocks.open)}</td>
+      <td class="num">${fmtCur(r.stocks.contribution)}</td>
+      <td class="num ${r.stocks.gain<0?'neg':''}">${fmtCur(r.stocks.gain)}</td>
+      <td class="num">${fmtCur(r.stocks.close)}</td>
+      <td class="num">${fmtCur(r.stocks.netSale)}</td>
+      <td class="num">${fmtCur(r.re.loanBalanceEnd)}</td>
+      <td class="num">${fmtCur(r.re.propVal)}</td>
+      <td class="num">${fmtCur(r.re.rentNet)}</td>
+      <td class="num">${fmtCur(r.re.opex)}</td>
+      <td class="num">${fmtPct(r.re.totalReturnPct)}</td>
+      <td class="num ${r.re.cashFlow<0?'':''}">${fmtCur(r.re.cashFlow)}</td>
+      <td class="num">${fmtCur(r.re.equity)}</td>
+      <td class="num">${fmtCur(r.re.netSale)}</td>
+      <td class="num ${diff<0?'neg':''}">${fmtCur(diff)}</td>
+      <td class="${aheadClass}">${ahead}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // chart (plain SVG, no external library — never fails to load)
+  const labels = result.rows.map(r=>r.year);
+  const stockData = result.rows.map(r=>r.stocks.netSale);
+  const reData = result.rows.map(r=>r.re.netSale);
+  renderChart(labels, [
+    {name:'Stocks — net value', color:'#9C7A1E', data:stockData},
+    {name:'Real estate — net value', color:'#A6472F', data:reData},
+  ]);
+}
+
+function fmtCurShort(n){
+  const sign = n<0?'-':'';
+  n = Math.abs(n);
+  if(n>=1000000) return sign+'₪'+(n/1000000).toFixed(1)+'M';
+  if(n>=1000) return sign+'₪'+Math.round(n/1000)+'K';
+  return sign+'₪'+Math.round(n);
+}
+
+function renderChart(labels, series){
+  const svg = $('chart');
+  const W = 1000, H = 380, padL = 74, padR = 20, padT = 30, padB = 40;
+  const allVals = series.flatMap(s=>s.data);
+  const minV = Math.min(0, ...allVals);
+  const maxV = Math.max(...allVals) * 1.05;
+  const xForI = i => padL + (W-padL-padR) * (labels.length===1 ? 0 : i/(labels.length-1));
+  const yForV = v => (H-padB) - (H-padB-padT) * ((v-minV)/((maxV-minV)||1));
+
+  let s = '';
+  const ticks = 5;
+  for(let t=0;t<=ticks;t++){
+    const v = minV + (maxV-minV)*t/ticks;
+    const y = yForV(v);
+    s += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#E3E6E8" stroke-width="1"/>`;
+    s += `<text x="${padL-10}" y="${y+4}" font-size="11" text-anchor="end" fill="#6B7686" font-family="IBM Plex Mono, monospace">${fmtCurShort(v)}</text>`;
+  }
+  labels.forEach((yr,i)=>{
+    if(yr % 5 === 0 || i===0 || i===labels.length-1){
+      const x = xForI(i);
+      s += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H-padB}" stroke="#EEF0F1" stroke-width="1"/>`;
+      s += `<text x="${x}" y="${H-padB+20}" font-size="11" text-anchor="middle" fill="#6B7686" font-family="IBM Plex Mono, monospace">${yr}</text>`;
+    }
+  });
+  series.forEach(ser=>{
+    const points = ser.data.map((v,i)=>`${xForI(i).toFixed(1)},${yForV(v).toFixed(1)}`).join(' ');
+    s += `<polyline points="${points}" fill="none" stroke="${ser.color}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  });
+  series.forEach((ser,idx)=>{
+    const lx = padL + idx*230, ly = 12;
+    s += `<circle cx="${lx}" cy="${ly}" r="4.5" fill="${ser.color}"/>`;
+    s += `<text x="${lx+11}" y="${ly+4}" font-size="12.5" fill="#1B2430" font-family="IBM Plex Sans, sans-serif">${ser.name}</text>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = s;
+}
+
+document.querySelectorAll('input').forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
